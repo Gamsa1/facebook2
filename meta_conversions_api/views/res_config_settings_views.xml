@@ -22,6 +22,10 @@
                                  help="Events Manager > Test events. Clear it to go live.">
                             <field name="meta_capi_test_event_code" placeholder="TEST12345"/>
                         </setting>
+                        <setting string="Event for New Lead Ads Leads"
+                                 help="Sent for every imported instant-form lead so Meta can measure lead coverage (needs 60%+).">
+                            <field name="meta_capi_new_lead_event_name" placeholder="NewLead"/>
+                        </setting>
                         <setting string="Event When Converted to Opportunity"
                                  help="Leads have no stages: converting one to an opportunity counts as qualifying it.">
                             <field name="meta_capi_convert_event_name" placeholder="QualifiedLead"/>

@@ -7,4 +7,10 @@
         <field name="value">QualifiedLead</field>
     </record>
 
+    <!-- Sent for every imported Lead Ads lead, so Meta can measure lead coverage. -->
+    <record id="param_new_lead_event_name" model="ir.config_parameter">
+        <field name="key">meta_capi.new_lead_event_name</field>
+        <field name="value">NewLead</field>
+    </record>
+
 </odoo>

@@ -84,7 +84,7 @@ class CrmLead(models.Model):
 
     # ------------------------------------------------------------------ queueing
 
-    def _meta_enqueue(self, event_name):
+    def _meta_enqueue(self, event_name, event_time=None):
         icp = self.env['ir.config_parameter'].sudo()
         if not event_name or not icp.get_param('meta_capi.enabled'):
             return
@@ -102,7 +102,7 @@ class CrmLead(models.Model):
             value = 0.0
             if lead.stage_id.is_won and lead.stage_id.meta_event_name == event_name:
                 value = lead.expected_revenue
-            Event.create({
+            vals = {
                 'lead_id': lead.id,
                 'event_name': event_name,
                 'event_id': event_id,
@@ -110,7 +110,10 @@ class CrmLead(models.Model):
                 'route_id': route.id,
                 'value': value,
                 'currency': value and lead.company_currency.name or False,
-            })
+            }
+            if event_time:
+                vals['event_time'] = event_time
+            Event.create(vals)
             queued = True
         if queued:
             cron = self.env.ref('meta_conversions_api.ir_cron_meta_capi_send',
@@ -124,9 +127,29 @@ class CrmLead(models.Model):
     def create(self, vals_list):
         leads = super().create(vals_list)
         if not self.env.context.get('meta_capi_skip'):
+            # Every Lead Ads lead gets an initial event, so Meta sees the whole
+            # funnel (raw leads vs. qualified). Meta needs >= 60% lead coverage
+            # before it allows Conversion Leads optimisation.
+            new_event = self.env['ir.config_parameter'].sudo().get_param(
+                'meta_capi.new_lead_event_name')
+            if new_event:
+                leads.filtered('id_facebook_lead')._meta_enqueue(new_event)
             for lead in leads.filtered('stage_id.meta_event_name'):
                 lead._meta_enqueue(lead.stage_id.meta_event_name)
         return leads
+
+    def _meta_backfill_new_lead_events(self, days=6):
+        """Queue the initial event for Lead Ads leads imported in the last `days`
+        days (Meta rejects events older than 7 days), dated at their creation."""
+        new_event = self.env['ir.config_parameter'].sudo().get_param(
+            'meta_capi.new_lead_event_name')
+        if not new_event:
+            return
+        since = fields.Datetime.subtract(fields.Datetime.now(), days=days)
+        leads = self.with_context(active_test=False).search([
+            ('id_facebook_lead', '!=', False), ('create_date', '>=', since)])
+        for lead in leads:
+            lead._meta_enqueue(new_event, event_time=lead.create_date)
 
     def write(self, vals):
         watch_stage = 'stage_id' in vals

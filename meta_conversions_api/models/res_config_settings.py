@@ -13,6 +13,11 @@ class ResConfigSettings(models.TransientModel):
         string='Test Event Code', config_parameter='meta_capi.test_event_code',
         help='From Events Manager > Test events. While set, events only appear there and '
              'are NOT used for ads. Clear it to go live.')
+    meta_capi_new_lead_event_name = fields.Char(
+        string='Event for New Lead Ads Leads',
+        config_parameter='meta_capi.new_lead_event_name',
+        help='Sent when a Lead Ads lead is imported (default "NewLead"), so Meta sees '
+             'every lead and can compute lead coverage. Leave empty to disable.')
     meta_capi_convert_event_name = fields.Char(
         string='Event When Converted to Opportunity',
         config_parameter='meta_capi.convert_event_name',

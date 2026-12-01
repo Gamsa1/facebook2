@@ -1,6 +1,6 @@
 {
     'name': 'Meta Conversions API (Lead Quality)',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Sales/CRM',
     'summary': 'Send CRM lead stages back to Meta (Conversions API) so ads optimise for qualified leads.',
     'description': """
