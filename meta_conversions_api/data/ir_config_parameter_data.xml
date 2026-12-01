@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<odoo noupdate="1">
+
+    <!-- Converting a lead to an opportunity = the lead is qualified (leads have no stages). -->
+    <record id="param_convert_event_name" model="ir.config_parameter">
+        <field name="key">meta_capi.convert_event_name</field>
+        <field name="value">QualifiedLead</field>
+    </record>
+
+</odoo>

@@ -129,13 +129,26 @@ class CrmLead(models.Model):
         return leads
 
     def write(self, vals):
-        if 'stage_id' not in vals or self.env.context.get('meta_capi_skip'):
+        watch_stage = 'stage_id' in vals
+        watch_convert = vals.get('type') == 'opportunity'
+        if not (watch_stage or watch_convert) or self.env.context.get('meta_capi_skip'):
             return super().write(vals)
         old_stage = {lead.id: lead.stage_id.id for lead in self}
+        converting = self.filtered(lambda l: l.type == 'lead') if watch_convert else self.browse()
         res = super().write(vals)
-        for lead in self:
-            if lead.stage_id.id != old_stage.get(lead.id) and lead.stage_id.meta_event_name:
-                lead._meta_enqueue(lead.stage_id.meta_event_name)
+
+        # Lead -> Opportunity: for this team that IS the qualification step
+        # (leads have no stages; stages only start on the opportunity).
+        if converting:
+            convert_event = self.env['ir.config_parameter'].sudo().get_param(
+                'meta_capi.convert_event_name')
+            if convert_event:
+                converting.filtered(lambda l: l.type == 'opportunity')._meta_enqueue(convert_event)
+
+        if watch_stage:
+            for lead in self:
+                if lead.stage_id.id != old_stage.get(lead.id) and lead.stage_id.meta_event_name:
+                    lead._meta_enqueue(lead.stage_id.meta_event_name)
         return res
 
     def action_set_lost(self, **additional_values):

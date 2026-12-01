@@ -13,6 +13,11 @@ class ResConfigSettings(models.TransientModel):
         string='Test Event Code', config_parameter='meta_capi.test_event_code',
         help='From Events Manager > Test events. While set, events only appear there and '
              'are NOT used for ads. Clear it to go live.')
+    meta_capi_convert_event_name = fields.Char(
+        string='Event When Converted to Opportunity',
+        config_parameter='meta_capi.convert_event_name',
+        help='Sent when a lead is converted to an opportunity (leads have no stages). '
+             'Default "QualifiedLead". Leave empty to send nothing on conversion.')
     meta_capi_lost_event_name = fields.Char(
         string='Event for Lost Leads', config_parameter='meta_capi.lost_event_name',
         help='Optional, e.g. "DisqualifiedLead". Sent when a lead is marked lost.')

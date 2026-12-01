@@ -1,10 +1,11 @@
 {
     'name': 'Meta Conversions API (Lead Quality)',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Sales/CRM',
     'summary': 'Send CRM lead stages back to Meta (Conversions API) so ads optimise for qualified leads.',
     'description': """
-Sends an event to the right Meta Pixel (dataset) when a lead moves to a CRM stage
+Sends an event to the right Meta Pixel (dataset) when a lead is converted to an
+opportunity (default "QualifiedLead") and when an opportunity moves to a CRM stage
 that has a "Meta Event Name".
 
 Supported lead sources:
@@ -19,6 +20,7 @@ CRM > Configuration > Meta Pixels.
     'data': [
         'security/ir.model.access.csv',
         'data/ir_cron_data.xml',
+        'data/ir_config_parameter_data.xml',
         'data/meta_capi_route_data.xml',
         'views/meta_capi_route_views.xml',
         'views/meta_capi_event_views.xml',
