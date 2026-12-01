@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Division -> Pixel routing as found in Events Manager / Odoo / Chatwoot (Dec 2026).
+     noupdate: edit these in CRM > Configuration > Meta Pixels, not here. -->
+<odoo noupdate="1">
+
+    <record id="route_asp_auto" model="meta.capi.route">
+        <field name="name">ASP Auto</field>
+        <field name="dataset_id">1952990192329235</field>
+        <field name="page_ref">109089658847089</field>
+        <field name="inbox_name">Asp Auto - ასპ ავტო</field>
+    </record>
+
+    <!-- Two Construction datasets exist (3882970545175690 and 917219920931291).
+         Confirm which one the Construction ads use before going live. -->
+    <record id="route_asp_construction" model="meta.capi.route">
+        <field name="name">ASP Construction</field>
+        <field name="dataset_id">3882970545175690</field>
+        <field name="page_ref">103330746112321</field>
+        <field name="inbox_name">Asp Construction - ასპ ქონსთრაქშენი</field>
+    </record>
+
+    <record id="route_hydraulic_house" model="meta.capi.route">
+        <field name="name">Hydraulic House</field>
+        <field name="dataset_id">1222956078840279</field>
+        <field name="page_ref">101239069746019</field>
+        <field name="inbox_name">ჰიდრავლიკის სახლი</field>
+    </record>
+
+    <record id="route_asp_agro" model="meta.capi.route">
+        <field name="name">ASP Agro</field>
+        <field name="dataset_id">938324838672906</field>
+        <field name="page_ref">265231504330372</field>
+        <field name="inbox_name">Asp Agro - ასპ აგრო</field>
+    </record>
+
+</odoo>

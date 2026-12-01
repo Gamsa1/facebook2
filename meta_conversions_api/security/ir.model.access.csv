@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_meta_capi_route_user,meta.capi.route.user,model_meta_capi_route,sales_team.group_sale_salesman,1,0,0,0
+access_meta_capi_route_manager,meta.capi.route.manager,model_meta_capi_route,sales_team.group_sale_manager,1,1,1,1
+access_meta_capi_event_user,meta.capi.event.user,model_meta_capi_event,sales_team.group_sale_salesman,1,0,0,0
+access_meta_capi_event_manager,meta.capi.event.manager,model_meta_capi_event,sales_team.group_sale_manager,1,1,0,1

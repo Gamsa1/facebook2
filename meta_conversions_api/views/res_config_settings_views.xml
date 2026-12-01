@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_meta_capi" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.meta.capi</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Meta Conversions API" name="meta_conversions_api"
+                     groups="base.group_system">
+                    <block title="Send lead quality back to Meta" name="meta_capi_block">
+                        <setting string="Enable"
+                                 help="Queue an event when a lead enters a stage that has a Meta Event Name.">
+                            <field name="meta_capi_enabled"/>
+                        </setting>
+                        <setting string="Access Token"
+                                 help="Business settings > System users > Generate token (with access to every division Pixel).">
+                            <field name="meta_capi_access_token" password="True"/>
+                        </setting>
+                        <setting string="Test Event Code"
+                                 help="Events Manager > Test events. Clear it to go live.">
+                            <field name="meta_capi_test_event_code" placeholder="TEST12345"/>
+                        </setting>
+                        <setting string="Event for Lost Leads"
+                                 help="Optional. Leave empty to not report lost leads.">
+                            <field name="meta_capi_lost_event_name" placeholder="DisqualifiedLead"/>
+                        </setting>
+                        <setting string="Default Phone Country Code"
+                                 help="Prefixed to local numbers before hashing.">
+                            <field name="meta_capi_default_country_code"/>
+                        </setting>
+                        <setting string="Routing &amp; Stages"
+                                 help="Which Pixel each division reports to, and which stages send events.">
+                            <div class="mt8">
+                                <button name="%(action_meta_capi_route)d" type="action"
+                                        string="Meta Pixels" class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                            <div>
+                                <button name="%(crm.crm_stage_action)d" type="action"
+                                        string="CRM Stages" class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                            <div>
+                                <button name="%(action_meta_capi_event)d" type="action"
+                                        string="Events Log" class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

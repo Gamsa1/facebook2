@@ -23,6 +23,11 @@ class CrmLead(models.Model):
     _facebook_lead_unique = models.Constraint(
         'unique(id_facebook_lead)', 'This Facebook lead already exists!')
 
+    # Graph fields requested for a single lead (webhook path). Must match what the
+    # cron asks for on /<form>/leads so both paths map identically.
+    LEADGEN_FIELDS = ('created_time,field_data,ad_id,ad_name,adset_id,adset_name,'
+                      'campaign_id,campaign_name,is_organic')
+
     def get_ad(self, lead):
         ad_obj = self.env['utm.medium']
         if not lead.get('ad_id'):

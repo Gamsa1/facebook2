@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_meta_capi_route"
+              name="Meta Pixels"
+              parent="crm.menu_crm_config_lead"
+              sequence="110"
+              action="action_meta_capi_route"
+              groups="sales_team.group_sale_manager"/>
+
+    <menuitem id="menu_meta_capi_event"
+              name="Meta Events Log"
+              parent="crm.menu_crm_config_lead"
+              sequence="111"
+              action="action_meta_capi_event"
+              groups="sales_team.group_sale_manager"/>
+
+</odoo>

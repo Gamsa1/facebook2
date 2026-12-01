@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="meta_capi_route_view_list" model="ir.ui.view">
+        <field name="name">meta.capi.route.list</field>
+        <field name="model">meta.capi.route</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="dataset_id"/>
+                <field name="page_ref"/>
+                <field name="inbox_name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_meta_capi_route" model="ir.actions.act_window">
+        <field name="name">Meta Pixels</field>
+        <field name="res_model">meta.capi.route</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Route each division to its Pixel</p>
+            <p>Leads from a Facebook Page (or Chatwoot inbox) are reported to the Pixel on its row.</p>
+        </field>
+    </record>
+
+</odoo>

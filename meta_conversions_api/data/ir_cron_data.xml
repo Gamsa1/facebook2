@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<odoo noupdate="1">
+
+    <!-- Safety net for retries; new events also trigger this cron immediately. -->
+    <record id="ir_cron_meta_capi_send" model="ir.cron">
+        <field name="name">Meta Conversions API: Send lead events</field>
+        <field name="model_id" ref="model_meta_capi_event"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+    </record>
+
+</odoo>
