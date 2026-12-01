@@ -13,11 +13,34 @@
                         <field name="facebook_date_create"/>
                         <field name="facebook_page_id"/>
                         <field name="facebook_form_id"/>
-                        <field name="facebook_adset_id"/>
+                        <field name="campaign_id" string="Campaign"/>
+                        <field name="facebook_campaign_ref"/>
+                        <field name="facebook_adset_id" string="Ad Set"/>
+                        <field name="facebook_adset_ref"/>
+                        <field name="medium_id" string="Ad"/>
+                        <field name="facebook_ad_ref"/>
                         <field name="facebook_is_organic"/>
                     </group>
                 </page>
             </xpath>
+        </field>
+    </record>
+
+    <!-- Leads list > Action > "Refresh Facebook ad info" -->
+    <record id="action_refresh_facebook_ad_info" model="ir.actions.server">
+        <field name="name">Refresh Facebook ad info</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">
+report = records.refresh_facebook_ad_info()
+action = {
+    'type': 'ir.actions.client', 'tag': 'display_notification',
+    'params': {'title': 'Facebook ad info',
+               'message': 'Checked %(checked)s, updated %(updated)s, no ad data %(no_ad_data)s, errors %(errors)s' % report,
+               'sticky': False},
+}
         </field>
     </record>
 

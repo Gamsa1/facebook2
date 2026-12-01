@@ -28,41 +28,94 @@ class CrmLead(models.Model):
     LEADGEN_FIELDS = ('created_time,field_data,ad_id,ad_name,adset_id,adset_name,'
                       'campaign_id,campaign_name,is_organic')
 
-    def get_ad(self, lead):
-        ad_obj = self.env['utm.medium']
-        if not lead.get('ad_id'):
-            return ad_obj
-        fb_ad = ad_obj.search([('id_facebook_ad', '=', lead['ad_id'])], limit=1)
-        if not fb_ad:
-            return ad_obj.create({
-                'id_facebook_ad': lead['ad_id'],
-                'name': lead['ad_name'],
-            }).id
+    # Raw Meta IDs, kept as text so they survive even if the UTM records are renamed.
+    facebook_ad_ref = fields.Char(string="Facebook Ad ID", readonly=True, copy=False)
+    facebook_adset_ref = fields.Char(string="Facebook Ad Set ID", readonly=True, copy=False)
+    facebook_campaign_ref = fields.Char(string="Facebook Campaign ID", readonly=True, copy=False)
 
-        return fb_ad.id
+    AD_FIELDS = 'ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name'
+
+    # NOTE: Meta only returns ad_* / adset_* / campaign_* on a lead when the token
+    # can see the ad account (ads_read). Without it they are silently omitted, so
+    # every lookup below must tolerate missing keys.
+    def _get_or_create_utm(self, model, id_field, fb_id, name):
+        if not fb_id:
+            return False
+        Model = self.env[model].sudo()
+        rec = Model.search([(id_field, '=', fb_id)], limit=1)
+        if not rec:
+            vals = {id_field: fb_id, 'name': name or fb_id}
+            if 'title' in Model._fields:  # utm.campaign: display name lives in `title`
+                vals['title'] = name or fb_id
+            rec = Model.create(vals)
+        elif name and rec.name == fb_id:  # placeholder created earlier without a name
+            rec.write({'title': name, 'name': name} if 'title' in Model._fields
+                      else {'name': name})
+        return rec.id
+
+    def get_ad(self, lead):
+        return self._get_or_create_utm(
+            'utm.medium', 'id_facebook_ad', lead.get('ad_id'), lead.get('ad_name'))
 
     def get_adset(self, lead):
-        ad_obj = self.env['utm.adset']
-        if not lead.get('adset_id'):
-            return ad_obj
-        fb_adset = ad_obj.search([('id_facebook_adset', '=', lead['adset_id'])], limit=1)
-        if not fb_adset:
-            return ad_obj.create({'id_facebook_adset': lead['adset_id'], 'name': lead['adset_name'], }).id
-
-        return fb_adset.id
+        return self._get_or_create_utm(
+            'utm.adset', 'id_facebook_adset', lead.get('adset_id'), lead.get('adset_name'))
 
     def get_campaign(self, lead):
-        campaign_obj = self.env['utm.campaign']
-        if not lead.get('campaign_id'):
-            return campaign_obj
-        fb_camp = campaign_obj.search([('id_facebook_campaign', '=', lead['campaign_id'])], limit=1)
-        if not fb_camp:
-            return campaign_obj.create({
-                'id_facebook_campaign': lead['campaign_id'],
-                'name': lead['campaign_name']
-            }).id
+        return self._get_or_create_utm(
+            'utm.campaign', 'id_facebook_campaign', lead.get('campaign_id'),
+            lead.get('campaign_name'))
 
-        return fb_camp.id
+    def _facebook_ad_vals(self, data, form=None):
+        """Lead values for the ad / ad set / campaign found in a Graph lead payload."""
+        vals = {
+            'facebook_ad_ref': data.get('ad_id') or False,
+            'facebook_adset_ref': data.get('adset_id') or False,
+            'facebook_campaign_ref': data.get('campaign_id') or False,
+            'facebook_adset_id': self.get_adset(data),
+        }
+        # A campaign/medium forced on the form wins over the ad's own.
+        if not (form and form.campaign_id):
+            vals['campaign_id'] = self.get_campaign(data)
+        if not (form and form.medium_id):
+            vals['medium_id'] = self.get_ad(data)
+        return {k: v for k, v in vals.items() if v}
+
+    def refresh_facebook_ad_info(self, limit=500):
+        """Re-ask Meta for the ad / ad set / campaign of Lead Ads leads that have none.
+
+        Called on selected leads (list action) or on an empty recordset to process
+        every lead still missing it. Returns a small report.
+        """
+        fb_api = self.env['ir.config_parameter'].sudo().get_param('facebook.api.url')
+        leads = self or self.search(
+            [('id_facebook_lead', '!=', False), ('facebook_ad_ref', '=', False)],
+            limit=limit, order='id desc')
+        report = {'checked': 0, 'updated': 0, 'no_ad_data': 0, 'errors': 0, 'last_error': None}
+        for lead in leads.filtered(lambda l: l.id_facebook_lead and l.facebook_form_id):
+            report['checked'] += 1
+            try:
+                data = requests.get(
+                    fb_api + lead.id_facebook_lead,
+                    params={'access_token': lead.facebook_form_id.access_token,
+                            'fields': self.AD_FIELDS},
+                    timeout=15).json()
+            except Exception as e:
+                report['errors'] += 1
+                report['last_error'] = str(e)
+                continue
+            if data.get('error'):
+                report['errors'] += 1
+                report['last_error'] = data['error'].get('message')
+                continue
+            vals = lead._facebook_ad_vals(data, lead.facebook_form_id)
+            if vals:
+                lead.sudo().write(vals)
+                report['updated'] += 1
+            else:
+                report['no_ad_data'] += 1
+        _logger.info('refresh_facebook_ad_info: %s', report)
+        return report
 
     def _prepare_lead_creation(self, lead, form):
         vals, notes = self.get_fields_from_data(lead, form)
@@ -87,17 +140,16 @@ class CrmLead(models.Model):
             'name': self.get_opportunity_name(vals, lead, form),
             'description': "\n".join(notes),
             'team_id': form.team_id and form.team_id.id,
-            'campaign_id': form.campaign_id and form.campaign_id.id or
-                           self.get_campaign(lead),
+            'campaign_id': form.campaign_id and form.campaign_id.id or False,
             'source_id': form.source_id and form.source_id.id,
-            'medium_id': form.medium_id and form.medium_id.id or
-                         self.get_ad(lead),
+            'medium_id': form.medium_id and form.medium_id.id or False,
             'user_id': form.team_id and form.team_id.user_id and form.team_id.user_id.id or False,
-            'facebook_adset_id': self.get_adset(lead),
             'facebook_form_id': form.id,
             'facebook_date_create': lead['created_time'].split('+')[0].replace('T', ' '),
             'tag_ids': [(4, fb_tag.id)],
         })
+        # Ad / ad set / campaign (both IDs and UTM records), when Meta provides them.
+        vals.update(self._facebook_ad_vals(lead, form))
         return vals
 
     def lead_creation(self, lead, form):

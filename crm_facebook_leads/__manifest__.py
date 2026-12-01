@@ -5,7 +5,7 @@
     'author': "BADEP, Vauxoo",
     'website': "https://badep.ma, www.vauxoo.com",
     'category': 'Sales/CRM',
-    'version': "19.0.1.2.0",
+    'version': "19.0.1.3.0",
     'depends': [
         'crm',
     ],
