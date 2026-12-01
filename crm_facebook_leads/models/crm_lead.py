@@ -28,10 +28,13 @@ class CrmLead(models.Model):
     LEADGEN_FIELDS = ('created_time,field_data,ad_id,ad_name,adset_id,adset_name,'
                       'campaign_id,campaign_name,is_organic')
 
-    # Raw Meta IDs, kept as text so they survive even if the UTM records are renamed.
-    facebook_ad_ref = fields.Char(string="Facebook Ad ID", readonly=True, copy=False)
-    facebook_adset_ref = fields.Char(string="Facebook Ad Set ID", readonly=True, copy=False)
+    # Ad info from Meta, one dedicated field each (never written into the lead name).
+    facebook_campaign_name = fields.Char(string="Facebook Campaign", readonly=True, copy=False)
     facebook_campaign_ref = fields.Char(string="Facebook Campaign ID", readonly=True, copy=False)
+    facebook_adset_name = fields.Char(string="Facebook Ad Set", readonly=True, copy=False)
+    facebook_adset_ref = fields.Char(string="Facebook Ad Set ID", readonly=True, copy=False)
+    facebook_ad_name = fields.Char(string="Facebook Ad", readonly=True, copy=False)
+    facebook_ad_ref = fields.Char(string="Facebook Ad ID", readonly=True, copy=False)
 
     AD_FIELDS = 'ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name'
 
@@ -69,16 +72,18 @@ class CrmLead(models.Model):
     def _facebook_ad_vals(self, data, form=None):
         """Lead values for the ad / ad set / campaign found in a Graph lead payload."""
         vals = {
-            'facebook_ad_ref': data.get('ad_id') or False,
-            'facebook_adset_ref': data.get('adset_id') or False,
+            'facebook_campaign_name': data.get('campaign_name') or False,
             'facebook_campaign_ref': data.get('campaign_id') or False,
+            'facebook_adset_name': data.get('adset_name') or False,
+            'facebook_adset_ref': data.get('adset_id') or False,
+            'facebook_ad_name': data.get('ad_name') or False,
+            'facebook_ad_ref': data.get('ad_id') or False,
             'facebook_adset_id': self.get_adset(data),
         }
-        # A campaign/medium forced on the form wins over the ad's own.
+        # Also fill Odoo's standard UTM Campaign (used by CRM reports), unless the
+        # form forces one. The Ad is NOT written into Medium any more.
         if not (form and form.campaign_id):
             vals['campaign_id'] = self.get_campaign(data)
-        if not (form and form.medium_id):
-            vals['medium_id'] = self.get_ad(data)
         return {k: v for k, v in vals.items() if v}
 
     def refresh_facebook_ad_info(self, limit=500):

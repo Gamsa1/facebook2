@@ -13,13 +13,15 @@
                         <field name="facebook_date_create"/>
                         <field name="facebook_page_id"/>
                         <field name="facebook_form_id"/>
-                        <field name="campaign_id" string="Campaign"/>
-                        <field name="facebook_campaign_ref"/>
-                        <field name="facebook_adset_id" string="Ad Set"/>
-                        <field name="facebook_adset_ref"/>
-                        <field name="medium_id" string="Ad"/>
-                        <field name="facebook_ad_ref"/>
                         <field name="facebook_is_organic"/>
+                    </group>
+                    <group name="facebook_ad_info" string="Ad">
+                        <field name="facebook_campaign_name"/>
+                        <field name="facebook_campaign_ref"/>
+                        <field name="facebook_adset_name"/>
+                        <field name="facebook_adset_ref"/>
+                        <field name="facebook_ad_name"/>
+                        <field name="facebook_ad_ref"/>
                     </group>
                 </page>
             </xpath>
